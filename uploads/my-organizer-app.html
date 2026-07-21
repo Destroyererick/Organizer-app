@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>My Organizer</title>
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Organizer" />
+<meta name="theme-color" content="#EFEAE1" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%235F7A5C'/%3E%3Ctext x='50' y='64' font-size='52' text-anchor='middle' fill='white' font-family='Georgia,serif'%3EO%3C/text%3E%3C/svg%3E" />
+<style>
+  html, body { margin: 0; padding: 0; background: #EFEAE1; }
+  body { padding: 10px; }
+  @media (min-width: 700px) { body { padding: 24px; } }
+  :root {
+    --paper: #EFEAE1;
+    --paper-raised: #F8F5EE;
+    --ink: #2B2622;
+    --ink-soft: #6B6259;
+    --line: #D9D2C4;
+    --medical: #5C7C9C;
+    --medical-soft: #DCE6EE;
+    --career: #A6832E;
+    --career-soft: #EFE6CD;
+    --home: #5F7A5C;
+    --home-soft: #DCE6DA;
+    --general: #7C6F84;
+    --general-soft: #E6E1E9;
+    --chores: #9C5A42;
+    --chores-soft: #EBDCD5;
+    --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --body: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    --mono: "SF Mono", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  .organizer-root {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    min-height: 100vh;
+    display: flex;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .tab-rail {
+    display: flex;
+    flex-direction: column;
+    width: 168px;
+    flex-shrink: 0;
+    padding: 20px 0 20px 10px;
+    gap: 10px;
+    background: var(--paper);
+  }
+  .tab-btn {
+    position: relative;
+    border: none;
+    text-align: left;
+    padding: 14px 16px 14px 18px;
+    font-family: var(--display);
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    color: var(--ink);
+    background: var(--paper-raised);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+    clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%);
+    opacity: 0.72;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .tab-btn:hover { opacity: 0.92; }
+  .tab-btn.active {
+    opacity: 1;
+    transform: translateX(6px);
+    box-shadow: -3px 2px 6px rgba(0,0,0,0.06);
+  }
+  .tab-btn .tab-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 8px;
+  }
+  .tab-btn[data-section="medical"].active { background: var(--medical-soft); border-color: var(--medical); }
+  .tab-btn[data-section="career"].active { background: var(--career-soft); border-color: var(--career); }
+  .tab-btn[data-section="home"].active { background: var(--home-soft); border-color: var(--home); }
+  .tab-btn[data-section="general"].active { background: var(--general-soft); border-color: var(--general); }
+  .tab-btn[data-section="chores"].active { background: var(--chores-soft); border-color: var(--chores); }
+  .dot-medical { background: var(--medical); }
+  .dot-career { background: var(--career); }
+  .dot-home { background: var(--home); }
+  .dot-general { background: var(--general); }
+  .dot-chores { background: var(--chores); }
+
+  .main-panel {
+    flex: 1;
+    background: var(--paper-raised);
+    padding: 32px 40px;
+    min-height: 640px;
+    max-height: 86vh;
+    overflow-y: auto;
+  }
+  .section-header {
+    font-family: var(--display);
+    font-size: 26px;
+    margin: 0 0 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-sub {
+    color: var(--ink-soft);
+    font-size: 13px;
+    margin-bottom: 22px;
+  }
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .card-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .card-title { font-weight: 600; font-size: 14.5px; }
+  .card-meta { font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); margin-top: 3px; }
+  .card-notes { font-size: 13px; color: var(--ink-soft); margin-top: 6px; line-height: 1.4; }
+  .pill {
+    font-size: 10.5px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-family: var(--body);
+    font-weight: 600;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .pill-open { background: #F2E2C8; color: #8A5A00; }
+  .pill-progress { background: #DCE6EE; color: #375270; }
+  .pill-done { background: #DCE6DA; color: #3E5A3B; }
+  .icon-btn {
+    border: none; background: transparent; cursor: pointer;
+    color: var(--ink-soft); font-size: 13px; padding: 2px 6px;
+  }
+  .icon-btn:hover { color: var(--ink); }
+  .add-form {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 20px;
+  }
+  .add-form input, .add-form select, .add-form textarea {
+    font-family: var(--body);
+    font-size: 13px;
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .add-form input[type=text], .add-form textarea { flex: 1; min-width: 140px; }
+  .add-form textarea { width: 100%; min-height: 40px; resize: vertical; }
+  .btn {
+    font-family: var(--body);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    color: #fff;
+  }
+  .btn-medical { background: var(--medical); }
+  .btn-career { background: var(--career); }
+  .btn-home { background: var(--home); }
+  .btn-general { background: var(--general); }
+  .btn-chores { background: var(--chores); }
+  .checkbox-row { display: flex; align-items: center; gap: 10px; }
+  .checkbox-row input[type=checkbox] { width: 17px; height: 17px; cursor: pointer; flex-shrink: 0; }
+  .empty-state { color: var(--ink-soft); font-size: 13px; font-style: italic; padding: 10px 2px; }
+  .subheading {
+    font-family: var(--display);
+    font-size: 15px;
+    margin: 22px 0 10px 0;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--line);
+  }
+  .floorplan-wrap { display: flex; gap: 24px; flex-wrap: wrap; }
+  .floorplan-svg { flex-shrink: 0; }
+  .room-rect { cursor: pointer; stroke: var(--ink); stroke-width: 1.2; transition: opacity 0.15s; }
+  .room-rect:hover { opacity: 0.75; }
+  .room-label { font-family: var(--body); font-size: 11px; pointer-events: none; fill: var(--ink); }
+  .room-count { font-family: var(--mono); font-size: 9.5px; pointer-events: none; fill: var(--ink-soft); }
+  .room-chip {
+    display: inline-block; font-size: 12px; padding: 4px 10px;
+    border-radius: 14px; margin: 2px 4px 2px 0; cursor: pointer;
+    border: 1px solid var(--line); background: var(--paper);
+  }
+  .room-chip.active { background: var(--home); color: #fff; border-color: var(--home); }
+  .loading-msg { color: var(--ink-soft); font-size: 13px; padding: 20px 0; }
+  .priority-high { color: #A03B3B; }
+  .priority-med { color: #A6832E; }
+  .priority-low { color: var(--ink-soft); }
+  @media (max-width: 640px) {
+    .organizer-root { flex-direction: column; }
+    .tab-rail { flex-direction: row; width: 100%; overflow-x: auto; padding: 10px 10px 4px 10px; gap: 6px; }
+    .tab-btn { clip-path: none; flex-shrink: 0; white-space: nowrap; }
+    .tab-btn.active { transform: translateY(-2px); }
+    .main-panel { padding: 18px 16px; max-height: none; }
+    .add-form { flex-direction: column; align-items: stretch; }
+    .add-form input, .add-form select, .add-form textarea { width: 100%; }
+    .floorplan-wrap { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="organizer-root" id="app">
+  <div class="tab-rail" id="tabRail"></div>
+  <div class="main-panel" id="mainPanel"><div class="loading-msg">Loading your organizer…</div></div>
+</div>
+
+<script>
+(function () {
+  // Local-storage backed shim with the same interface as the in-Claude
+  // window.storage API, so this file works standalone in any browser.
+  const storage = {
+    async get(key) {
+      const v = localStorage.getItem(key);
+      if (v === null) throw new Error("not found");
+      return { key, value: v };
+    },
+    async set(key, value) {
+      localStorage.setItem(key, value);
+      return { key, value };
+    },
+    async delete(key) {
+      localStorage.removeItem(key);
+      return { key, deleted: true };
+    },
+    async list(prefix) {
+      const keys = Object.keys(localStorage).filter(k => !prefix || k.startsWith(prefix));
+      return { keys };
+    },
+  };
+
+  const SECTIONS = [
+    { id: "general", label: "General", dot: "dot-general" },
+    { id: "medical", label: "Medical", dot: "dot-medical" },
+    { id: "career", label: "Career", dot: "dot-career" },
+    { id: "home", label: "Home", dot: "dot-home" },
+    { id: "chores", label: "Chores", dot: "dot-chores" },
+  ];
+
+  let state = {
+    active: "general",
+    generalTodos: [],
+    medicalAppointments: [],
+    medicalIssues: [],
+    careerGoals: [],
+    homeRooms: [],
+    homeProjects: [],
+    selectedRoom: "All",
+    chores: [],
+    loaded: false,
+  };
+
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  async function loadAll() {
+    const keys = [
+      ["generalTodos", "general-todos"],
+      ["medicalAppointments", "medical-appointments"],
+      ["medicalIssues", "medical-issues"],
+      ["careerGoals", "career-goals"],
+      ["homeRooms", "home-rooms"],
+      ["homeProjects", "home-projects"],
+      ["chores", "chores-list"],
+    ];
+    for (const [stateKey, storageKey] of keys) {
+      try {
+        const res = await storage.get(storageKey);
+        state[stateKey] = res ? JSON.parse(res.value) : [];
+      } catch (e) {
+        state[stateKey] = [];
+      }
+    }
+    if (!state.homeRooms || state.homeRooms.length === 0) {
+      state.homeRooms = ["Kitchen", "Living Room", "Bedroom", "Bathroom", "Garage", "Yard"];
+      await save("homeRooms", "home-rooms");
+    }
+    state.loaded = true;
+    render();
+  }
+
+  async function save(stateKey, storageKey) {
+    try {
+      await storage.set(storageKey, JSON.stringify(state[stateKey]));
+    } catch (e) {
+      console.error("Storage save failed for", storageKey, e);
+    }
+  }
+
+  const KEYMAP = {
+    generalTodos: "general-todos",
+    medicalAppointments: "medical-appointments",
+    medicalIssues: "medical-issues",
+    careerGoals: "career-goals",
+    homeRooms: "home-rooms",
+    homeProjects: "home-projects",
+    chores: "chores-list",
+  };
+
+  async function persist(stateKey) {
+    await save(stateKey, KEYMAP[stateKey]);
+  }
+
+  function escapeHtml(s) {
+    return (s || "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function fmtDate(d) {
+    if (!d) return "";
+    try {
+      const dt = new Date(d + "T00:00:00");
+      return dt.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    } catch (e) { return d; }
+  }
+
+  function currentWeekKey() {
+    const now = new Date();
+    const jan1 = new Date(now.getFullYear(), 0, 1);
+    const days = Math.floor((now - jan1) / 86400000);
+    const week = Math.ceil((days + jan1.getDay() + 1) / 7);
+    return now.getFullYear() + "-W" + week;
+  }
+  function currentMonthKey() {
+    const now = new Date();
+    return now.getFullYear() + "-M" + (now.getMonth() + 1);
+  }
+
+  // ---------- RENDER ----------
+  function render() {
+    renderTabs();
+    if (!state.loaded) return;
+    const panel = document.getElementById("mainPanel");
+    if (state.active === "general") panel.innerHTML = renderGeneral();
+    else if (state.active === "medical") panel.innerHTML = renderMedical();
+    else if (state.active === "career") panel.innerHTML = renderCareer();
+    else if (state.active === "home") panel.innerHTML = renderHome();
+    else if (state.active === "chores") panel.innerHTML = renderChores();
+    attachHandlers();
+  }
+
+  function renderTabs() {
+    const rail = document.getElementById("tabRail");
+    rail.innerHTML = SECTIONS.map(s => `
+      <button class="tab-btn ${state.active === s.id ? "active" : ""}" data-section="${s.id}" data-action="switch-tab">
+        <span class="tab-dot ${s.dot}"></span>${s.label}
+      </button>
+    `).join("");
+  }
+
+  // ---------- GENERAL ----------
+  function renderGeneral() {
+    const items = state.generalTodos;
+    const open = items.filter(i => !i.done);
+    const done = items.filter(i => i.done);
+    return `
+      <div class="section-header">General To-Dos</div>
+      <div class="section-sub">Anything that doesn't fit a specific category.</div>
+      <form class="add-form" data-form="general-add">
+        <input type="text" name="text" placeholder="Add a task…" required />
+        <select name="priority">
+          <option value="med">Medium priority</option>
+          <option value="high">High priority</option>
+          <option value="low">Low priority</option>
+        </select>
+        <button class="btn btn-general" type="submit">Add</button>
+      </form>
+      ${open.length === 0 ? `<div class="empty-state">Nothing on your list — nice.</div>` : open.map(renderTodoCard).join("")}
+      ${done.length > 0 ? `<div class="subheading">Done (${done.length})</div>` + done.map(renderTodoCard).join("") : ""}
+    `;
+  }
+
+  function renderTodoCard(item) {
+    const pClass = item.priority === "high" ? "priority-high" : item.priority === "low" ? "priority-low" : "priority-med";
+    return `
+      <div class="card">
+        <div class="checkbox-row">
+          <input type="checkbox" data-action="toggle-todo" data-id="${item.id}" ${item.done ? "checked" : ""} />
+          <div style="flex:1;">
+            <div class="card-title" style="${item.done ? "text-decoration:line-through;opacity:0.55;" : ""}">${escapeHtml(item.text)}</div>
+            <div class="card-meta ${pClass}">${(item.priority || "med").toUpperCase()} PRIORITY</div>
+          </div>
+          <button class="icon-btn" data-action="delete-todo" data-id="${item.id}">✕</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- MEDICAL ----------
+  function renderMedical() {
+    const appts = [...state.medicalAppointments].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    const issues = state.medicalIssues;
+    return `
+      <div class="section-header">Medical Tracker</div>
+      <div class="section-sub">Appointments and ongoing health issues.</div>
+
+      <div class="subheading" style="margin-top:0;">Upcoming &amp; Past Appointments</div>
+      <form class="add-form" data-form="appt-add">
+        <input type="date" name="date" required />
+        <input type="text" name="doctor" placeholder="Doctor / clinic" required />
+        <input type="text" name="reason" placeholder="Reason for visit" required />
+        <button class="btn btn-medical" type="submit">Add</button>
+      </form>
+      ${appts.length === 0 ? `<div class="empty-state">No appointments logged yet.</div>` : appts.map(renderApptCard).join("")}
+
+      <div class="subheading">Ongoing Issues</div>
+      <form class="add-form" data-form="issue-add">
+        <input type="text" name="issue" placeholder="Condition / issue name" required />
+        <select name="status">
+          <option value="open">Active</option>
+          <option value="progress">Improving</option>
+          <option value="done">Resolved</option>
+        </select>
+        <textarea name="notes" placeholder="Notes (symptoms, meds, follow-ups)"></textarea>
+        <button class="btn btn-medical" type="submit">Add</button>
+      </form>
+      ${issues.length === 0 ? `<div class="empty-state">No issues tracked yet.</div>` : issues.map(renderIssueCard).join("")}
+    `;
+  }
+
+  function renderApptCard(a) {
+    return `
+      <div class="card">
+        <div class="card-row">
+          <div>
+            <div class="card-title">${escapeHtml(a.doctor)} — ${escapeHtml(a.reason)}</div>
+            <div class="card-meta">${fmtDate(a.date)}</div>
+          </div>
+          <button class="icon-btn" data-action="delete-appt" data-id="${a.id}">✕</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderIssueCard(i) {
+    const pill = i.status === "done" ? "pill-done" : i.status === "progress" ? "pill-progress" : "pill-open";
+    const label = i.status === "done" ? "Resolved" : i.status === "progress" ? "Improving" : "Active";
+    return `
+      <div class="card">
+        <div class="card-row">
+          <div style="flex:1;">
+            <div class="card-title">${escapeHtml(i.issue)}</div>
+            ${i.notes ? `<div class="card-notes">${escapeHtml(i.notes)}</div>` : ""}
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="pill ${pill}">${label}</span>
+            <button class="icon-btn" data-action="cycle-issue" data-id="${i.id}">↻</button>
+            <button class="icon-btn" data-action="delete-issue" data-id="${i.id}">✕</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- CAREER ----------
+  function renderCareer() {
+    const goals = state.careerGoals;
+    return `
+      <div class="section-header">Career Goals</div>
+      <div class="section-sub">Track goals from idea to done.</div>
+      <form class="add-form" data-form="goal-add">
+        <input type="text" name="goal" placeholder="Goal (e.g. Get AWS certified)" required />
+        <input type="text" name="deadline" placeholder="Target date (optional)" />
+        <textarea name="notes" placeholder="Next steps / notes"></textarea>
+        <button class="btn btn-career" type="submit">Add</button>
+      </form>
+      ${goals.length === 0 ? `<div class="empty-state">No career goals yet — add your first one above.</div>` : goals.map(renderGoalCard).join("")}
+    `;
+  }
+
+  function renderGoalCard(g) {
+    const pill = g.status === "done" ? "pill-done" : g.status === "progress" ? "pill-progress" : "pill-open";
+    const label = g.status === "done" ? "Done" : g.status === "progress" ? "In Progress" : "Not Started";
+    return `
+      <div class="card">
+        <div class="card-row">
+          <div style="flex:1;">
+            <div class="card-title">${escapeHtml(g.goal)}</div>
+            ${g.deadline ? `<div class="card-meta">Target: ${escapeHtml(g.deadline)}</div>` : ""}
+            ${g.notes ? `<div class="card-notes">${escapeHtml(g.notes)}</div>` : ""}
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="pill ${pill}">${label}</span>
+            <button class="icon-btn" data-action="cycle-goal" data-id="${g.id}">↻</button>
+            <button class="icon-btn" data-action="delete-goal" data-id="${g.id}">✕</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- HOME ----------
+  function renderHome() {
+    const rooms = state.homeRooms;
+    const projects = state.homeProjects;
+    const selected = state.selectedRoom;
+    const filtered = selected === "All" ? projects : projects.filter(p => p.room === selected);
+
+    const roomColors = ["#DCE6DA", "#EFE6CD", "#DCE6EE", "#EBDCD5", "#E6E1E9", "#F2E2C8"];
+    const cols = 3;
+    const cellW = 110, cellH = 80, gap = 6;
+    let svgRects = "";
+    rooms.forEach((room, idx) => {
+      const col = idx % cols, row = Math.floor(idx / cols);
+      const x = col * (cellW + gap), y = row * (cellH + gap);
+      const count = projects.filter(p => p.room === room && p.status !== "done").length;
+      const fill = selected === room ? "#5F7A5C" : roomColors[idx % roomColors.length];
+      const textFill = selected === room ? "#fff" : "#2B2622";
+      svgRects += `
+        <g class="room-rect-group" data-action="select-room" data-room="${escapeHtml(room)}" style="cursor:pointer;">
+          <rect class="room-rect" x="${x}" y="${y}" width="${cellW}" height="${cellH}" fill="${fill}" rx="4"></rect>
+          <text class="room-label" x="${x + cellW/2}" y="${y + cellH/2 - 4}" text-anchor="middle" style="fill:${textFill}">${escapeHtml(room)}</text>
+          ${count > 0 ? `<text class="room-count" x="${x + cellW/2}" y="${y + cellH/2 + 12}" text-anchor="middle" style="fill:${textFill}">${count} open</text>` : ""}
+        </g>
+      `;
+    });
+    const rowsCount = Math.ceil(rooms.length / cols);
+    const svgH = rowsCount * (cellH + gap);
+    const svgW = cols * (cellW + gap);
+
+    return `
+      <div class="section-header">Home Projects</div>
+      <div class="section-sub">A simplified layout of your house — click a room to filter its projects. Rename rooms to match your real floor plan.</div>
+
+      <div class="floorplan-wrap">
+        <svg class="floorplan-svg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}">
+          ${svgRects}
+        </svg>
+        <div style="flex:1; min-width:200px;">
+          <div class="subheading" style="margin-top:0;">Rooms</div>
+          <div>
+            <span class="room-chip ${selected === "All" ? "active" : ""}" data-action="select-room" data-room="All">All</span>
+            ${rooms.map(r => `<span class="room-chip ${selected === r ? "active" : ""}" data-action="select-room" data-room="${escapeHtml(r)}">${escapeHtml(r)}</span>`).join("")}
+          </div>
+          <form class="add-form" data-form="room-add" style="margin-top:12px;">
+            <input type="text" name="room" placeholder="New room name" required />
+            <button class="btn btn-home" type="submit">Add Room</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="subheading">Projects ${selected !== "All" ? "— " + escapeHtml(selected) : ""}</div>
+      <form class="add-form" data-form="project-add">
+        <select name="room">
+          ${rooms.map(r => `<option value="${escapeHtml(r)}" ${selected === r ? "selected" : ""}>${escapeHtml(r)}</option>`).join("")}
+        </select>
+        <input type="text" name="title" placeholder="Project (e.g. Repaint walls)" required />
+        <select name="priority">
+          <option value="med">Medium priority</option>
+          <option value="high">High priority</option>
+          <option value="low">Low priority</option>
+        </select>
+        <textarea name="notes" placeholder="Notes"></textarea>
+        <button class="btn btn-home" type="submit">Add</button>
+      </form>
+      ${filtered.length === 0 ? `<div class="empty-state">No projects here yet.</div>` : filtered.map(renderProjectCard).join("")}
+    `;
+  }
+
+  function renderProjectCard(p) {
+    const pill = p.status === "done" ? "pill-done" : p.status === "progress" ? "pill-progress" : "pill-open";
+    const label = p.status === "done" ? "Done" : p.status === "progress" ? "In Progress" : "Not Started";
+    const pClass = p.priority === "high" ? "priority-high" : p.priority === "low" ? "priority-low" : "priority-med";
+    return `
+      <div class="card">
+        <div class="card-row">
+          <div style="flex:1;">
+            <div class="card-title">${escapeHtml(p.title)}</div>
+            <div class="card-meta">${escapeHtml(p.room)} · <span class="${pClass}">${(p.priority || "med").toUpperCase()}</span></div>
+            ${p.notes ? `<div class="card-notes">${escapeHtml(p.notes)}</div>` : ""}
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="pill ${pill}">${label}</span>
+            <button class="icon-btn" data-action="cycle-project" data-id="${p.id}">↻</button>
+            <button class="icon-btn" data-action="delete-project" data-id="${p.id}">✕</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- CHORES ----------
+  function renderChores() {
+    const wk = currentWeekKey(), mo = currentMonthKey();
+    const weekly = state.chores.filter(c => c.frequency === "weekly");
+    const monthly = state.chores.filter(c => c.frequency === "monthly");
+    return `
+      <div class="section-header">Chores</div>
+      <div class="section-sub">Weekly and monthly recurring tasks — checkboxes reset automatically each period.</div>
+      <form class="add-form" data-form="chore-add">
+        <input type="text" name="name" placeholder="Chore name" required />
+        <select name="frequency">
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+        </select>
+        <button class="btn btn-chores" type="submit">Add</button>
+      </form>
+
+      <div class="subheading" style="margin-top:0;">Weekly</div>
+      ${weekly.length === 0 ? `<div class="empty-state">No weekly chores yet.</div>` : weekly.map(c => renderChoreCard(c, wk)).join("")}
+
+      <div class="subheading">Monthly</div>
+      ${monthly.length === 0 ? `<div class="empty-state">No monthly chores yet.</div>` : monthly.map(c => renderChoreCard(c, mo)).join("")}
+    `;
+  }
+
+  function renderChoreCard(c, periodKey) {
+    const checked = c.lastReset === periodKey && c.checked;
+    return `
+      <div class="card">
+        <div class="checkbox-row">
+          <input type="checkbox" data-action="toggle-chore" data-id="${c.id}" data-period="${periodKey}" ${checked ? "checked" : ""} />
+          <div style="flex:1;">
+            <div class="card-title" style="${checked ? "text-decoration:line-through;opacity:0.55;" : ""}">${escapeHtml(c.name)}</div>
+          </div>
+          <button class="icon-btn" data-action="delete-chore" data-id="${c.id}">✕</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- HANDLERS ----------
+  function attachHandlers() {
+    document.querySelectorAll("[data-action='switch-tab']").forEach(el => {
+      el.onclick = () => { state.active = el.dataset.section; render(); };
+    });
+
+    document.querySelectorAll("[data-action='select-room']").forEach(el => {
+      el.onclick = () => { state.selectedRoom = el.dataset.room; render(); };
+    });
+
+    // General
+    const genForm = document.querySelector("[data-form='general-add']");
+    if (genForm) genForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(genForm);
+      state.generalTodos.push({ id: uid(), text: fd.get("text"), priority: fd.get("priority"), done: false });
+      await persist("generalTodos"); render();
+    };
+    document.querySelectorAll("[data-action='toggle-todo']").forEach(el => {
+      el.onchange = async () => {
+        const item = state.generalTodos.find(i => i.id === el.dataset.id);
+        if (item) item.done = !item.done;
+        await persist("generalTodos"); render();
+      };
+    });
+    document.querySelectorAll("[data-action='delete-todo']").forEach(el => {
+      el.onclick = async () => {
+        state.generalTodos = state.generalTodos.filter(i => i.id !== el.dataset.id);
+        await persist("generalTodos"); render();
+      };
+    });
+
+    // Medical
+    const apptForm = document.querySelector("[data-form='appt-add']");
+    if (apptForm) apptForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(apptForm);
+      state.medicalAppointments.push({ id: uid(), date: fd.get("date"), doctor: fd.get("doctor"), reason: fd.get("reason") });
+      await persist("medicalAppointments"); render();
+    };
+    document.querySelectorAll("[data-action='delete-appt']").forEach(el => {
+      el.onclick = async () => {
+        state.medicalAppointments = state.medicalAppointments.filter(i => i.id !== el.dataset.id);
+        await persist("medicalAppointments"); render();
+      };
+    });
+    const issueForm = document.querySelector("[data-form='issue-add']");
+    if (issueForm) issueForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(issueForm);
+      state.medicalIssues.push({ id: uid(), issue: fd.get("issue"), status: fd.get("status"), notes: fd.get("notes") });
+      await persist("medicalIssues"); render();
+    };
+    document.querySelectorAll("[data-action='cycle-issue']").forEach(el => {
+      el.onclick = async () => {
+        const item = state.medicalIssues.find(i => i.id === el.dataset.id);
+        if (item) item.status = item.status === "open" ? "progress" : item.status === "progress" ? "done" : "open";
+        await persist("medicalIssues"); render();
+      };
+    });
+    document.querySelectorAll("[data-action='delete-issue']").forEach(el => {
+      el.onclick = async () => {
+        state.medicalIssues = state.medicalIssues.filter(i => i.id !== el.dataset.id);
+        await persist("medicalIssues"); render();
+      };
+    });
+
+    // Career
+    const goalForm = document.querySelector("[data-form='goal-add']");
+    if (goalForm) goalForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(goalForm);
+      state.careerGoals.push({ id: uid(), goal: fd.get("goal"), deadline: fd.get("deadline"), notes: fd.get("notes"), status: "open" });
+      await persist("careerGoals"); render();
+    };
+    document.querySelectorAll("[data-action='cycle-goal']").forEach(el => {
+      el.onclick = async () => {
+        const item = state.careerGoals.find(i => i.id === el.dataset.id);
+        if (item) item.status = item.status === "open" ? "progress" : item.status === "progress" ? "done" : "open";
+        await persist("careerGoals"); render();
+      };
+    });
+    document.querySelectorAll("[data-action='delete-goal']").forEach(el => {
+      el.onclick = async () => {
+        state.careerGoals = state.careerGoals.filter(i => i.id !== el.dataset.id);
+        await persist("careerGoals"); render();
+      };
+    });
+
+    // Home
+    const roomForm = document.querySelector("[data-form='room-add']");
+    if (roomForm) roomForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(roomForm);
+      const name = fd.get("room").trim();
+      if (name && !state.homeRooms.includes(name)) {
+        state.homeRooms.push(name);
+        await persist("homeRooms"); render();
+      }
+    };
+    const projForm = document.querySelector("[data-form='project-add']");
+    if (projForm) projForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(projForm);
+      state.homeProjects.push({ id: uid(), room: fd.get("room"), title: fd.get("title"), priority: fd.get("priority"), notes: fd.get("notes"), status: "open" });
+      await persist("homeProjects"); render();
+    };
+    document.querySelectorAll("[data-action='cycle-project']").forEach(el => {
+      el.onclick = async () => {
+        const item = state.homeProjects.find(i => i.id === el.dataset.id);
+        if (item) item.status = item.status === "open" ? "progress" : item.status === "progress" ? "done" : "open";
+        await persist("homeProjects"); render();
+      };
+    });
+    document.querySelectorAll("[data-action='delete-project']").forEach(el => {
+      el.onclick = async () => {
+        state.homeProjects = state.homeProjects.filter(i => i.id !== el.dataset.id);
+        await persist("homeProjects"); render();
+      };
+    });
+
+    // Chores
+    const choreForm = document.querySelector("[data-form='chore-add']");
+    if (choreForm) choreForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(choreForm);
+      state.chores.push({ id: uid(), name: fd.get("name"), frequency: fd.get("frequency"), checked: false, lastReset: "" });
+      await persist("chores"); render();
+    };
+    document.querySelectorAll("[data-action='toggle-chore']").forEach(el => {
+      el.onchange = async () => {
+        const item = state.chores.find(i => i.id === el.dataset.id);
+        if (item) {
+          const nowChecked = el.checked;
+          item.checked = nowChecked;
+          item.lastReset = el.dataset.period;
+        }
+        await persist("chores"); render();
+      };
+    });
+    document.querySelectorAll("[data-action='delete-chore']").forEach(el => {
+      el.onclick = async () => {
+        state.chores = state.chores.filter(i => i.id !== el.dataset.id);
+        await persist("chores"); render();
+      };
+    });
+  }
+
+  loadAll();
+})();
+</script>
+</body>
+</html>

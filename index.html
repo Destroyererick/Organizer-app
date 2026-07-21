@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Organizer" />
+  <meta name="theme-color" content="#1c1b19" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" href="./icon-192.png" />
+  <style>
+    html, body { margin: 0; padding: 0; background: #1c1b19; }
+    :root {
+      --color-bg: #1c1b19; --color-surface: #26241f; --color-text: #f3f2f2;
+      --color-accent: #d9a458; --color-accent-2: #cf9a4e;
+      --color-divider: color-mix(in srgb, #f3f2f2 18%, transparent);
+      --color-neutral-100: #f8f4f4; --color-neutral-200: #eae7e7; --color-neutral-300: #d7d3d3;
+      --color-neutral-400: #bab6b6; --color-neutral-500: #9b9797; --color-neutral-600: #7d7979;
+      --color-neutral-700: #605d5d; --color-neutral-800: #444141; --color-neutral-900: #2d2b2b;
+      --color-accent-100: #fff3e4; --color-accent-200: #ffe3bf; --color-accent-300: #facb8d;
+      --color-accent-400: #e1ad66; --color-accent-500: #c28d41; --color-accent-600: #a06f24;
+      --color-accent-700: #7d5411; --color-accent-800: #5a3b0a; --color-accent-900: #3a270d;
+      --color-accent-2-100: #fff3e4; --color-accent-2-200: #ffe3be; --color-accent-2-300: #f5cd96;
+      --color-accent-2-400: #dbaf70; --color-accent-2-500: #bc8f4e; --color-accent-2-600: #9b7232;
+      --color-accent-2-700: #79561f; --color-accent-2-800: #573d14; --color-accent-2-900: #382810;
+      --font-heading: Georgia, "Times New Roman", serif;
+      --font-heading-weight: 600;
+      --font-body: Georgia, "Times New Roman", serif;
+      --space-1: 4.6px; --space-2: 9.2px; --space-3: 13.8px; --space-4: 18.4px; --space-6: 27.6px; --space-8: 36.8px;
+      --radius-sm: 2px; --radius-md: 4px; --radius-lg: 7px;
+      --shadow-sm: 0 1px 2px color-mix(in srgb, #2d2b2b 14%, transparent);
+      --shadow-md: 0 3px 10px color-mix(in srgb, #2d2b2b 16%, transparent);
+      --shadow-lg: 0 12px 32px color-mix(in srgb, #2d2b2b 22%, transparent);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; text-decoration: none;
+      font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+      font-size: 14px; line-height: 1.2; color: var(--color-text);
+      background: transparent; border: 1px solid transparent;
+      padding: var(--space-2) calc(var(--space-3) * 1.2);
+      border-radius: var(--radius-md);
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { color: var(--color-accent); border-color: var(--color-accent); }
+    .btn-primary:hover { background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
+    .btn-primary:active { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
+    .btn-ghost { color: var(--color-accent); padding-inline: var(--space-1); }
+    .btn-ghost:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+    .btn-ghost:active { background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
+    .btn-icon { width: 36px; height: 36px; padding: 0; }
+    .btn-block { width: 100%; margin-top: var(--space-2); }
+    .field > label { display: block; font-size: 12px; margin-bottom: 5px; color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+    .input {
+      width: 100%; min-height: 36px; padding: 6px 10px; font: inherit;
+      font-size: 14px; color: var(--color-text); caret-color: var(--color-accent);
+      background: transparent; border: 1px solid var(--color-divider); border-radius: var(--radius-md);
+    }
+    .input:hover { border-color: color-mix(in srgb, var(--color-text) 45%, transparent); }
+    .input:focus-visible { border-color: var(--color-accent); outline-offset: 0; }
+    textarea.input { min-height: 90px; resize: vertical; }
+    .seg { display: inline-flex; overflow: hidden; border: 1px solid var(--color-divider); border-radius: var(--radius-md); }
+    .seg-opt { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
+    .seg-opt + .seg-opt { border-left: 1px solid var(--color-divider); }
+    .seg-opt:has(input:checked) { color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+    .seg-opt:not(:has(input:checked)):hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
+    .seg-opt:has(input:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+    .seg-opt input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+    .card {
+      display: flex; flex-direction: column; gap: var(--space-2);
+      padding: var(--space-3); border-radius: var(--radius-md); background: transparent; border: 1px solid var(--color-divider);
+    }
+    .card-kicker { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent); }
+    .card-title { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 17px; line-height: 1.2; }
+    .card-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: color-mix(in srgb, var(--color-text) 50%, transparent); }
+    .tag { display: inline-flex; align-items: center; font-size: 11px; letter-spacing: 0.02em; padding: 3px 10px; border-radius: calc(var(--radius-md) * 0.75); }
+    .tag-accent { background: var(--color-accent-100); color: var(--color-accent-800); }
+    .tag-accent-2 { background: var(--color-accent-2-100); color: var(--color-accent-2-800); }
+    .tag-neutral { background: var(--color-neutral-100); color: var(--color-neutral-800); }
+    :focus { outline: none; }
+    :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+    ::selection { background: color-mix(in srgb, var(--color-accent) 30%, transparent); }
+  </style>
+</helmet>
+
+<div style="position:relative; display:flex; flex-direction:column; min-height:100vh; max-width:480px; margin:0 auto; background:var(--color-bg); color:var(--color-text); font-family:var(--font-body); overflow:hidden;">
+
+  <div style="flex:1; overflow-y:auto; padding:calc(var(--space-3) + env(safe-area-inset-top)) var(--space-4) 100px;">
+
+    <sc-if value="{{ isToday }}">
+      <div>
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-3);">
+          <div>
+            <div style="font-family:var(--font-heading); font-weight:var(--font-heading-weight); font-size:26px;">{{ todayLabel }}</div>
+            <div style="font-size:13px; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin:2px 0 var(--space-4);">A quick look at what's open.</div>
+          </div>
+          <button class="btn btn-ghost" style="font-size:11px; padding:5px 10px; white-space:nowrap;" onClick="{{ toggleNotifications }}">{{ notifButtonLabel }}</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:var(--space-2); margin-bottom:var(--space-4);">
+          <div class="card"><div class="card-kicker">To-Dos</div><div class="card-title">{{ openTodosCount }} open</div></div>
+          <div class="card"><div class="card-kicker">Health</div><div class="card-title">{{ activeIssuesCount }} active</div></div>
+          <div class="card"><div class="card-kicker">Home</div><div class="card-title">{{ openProjectsCount }} projects</div></div>
+          <div class="card"><div class="card-kicker">Chores</div><div class="card-title">{{ choresDueCount }} due</div></div>
+        </div>
+
+        <sc-if value="{{ hasNextAppt }}">
+          <div style="font-family:var(--font-heading); font-weight:var(--font-heading-weight); font-size:15px; margin:0 0 var(--space-2);">Next appointment</div>
+          <div class="card" style="margin-bottom:var(--space-4);">
+            <div class="card-title">{{ nextApptLabel }}</div>
+            <div class="card-meta">{{ nextApptDate }}</div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ hasTopTodos }}">
+          <div style="font-family:var(--font-heading); font-weight:var(--font-heading-weight); font-size:15px; margin:0 0 var(--space-2);">Top priorities</div>
+          <sc-for list="{{ topTodos }}" as="item" hint-placeholder-count="2">
+            <div class="card" style="margin-bottom:var(--space-2);">
+              <div class="card-title">{{ item.text }}</div>
+              <div class="card-meta" style="color:{{ item.priorityColor }};">{{ item.priorityLabel }} PRIORITY</div>
+            </div>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{ hasChoresDue }}">
+          <div style="font-family:var(--font-heading); font-weight:var(--font-heading-weight); font-size:15px; margin:var(--space-2) 0 var(--space-2);">Due this period</div>
+          <sc-for list="{{ choresDue }}" as="item" hint-placeholder-count="2">
+            <div class="card" style="margin-bottom:var(--space-2);">
+              <div class="card-title">{{ item.name }}</div>
+              <div class="card-meta">{{ item.frequency }}</div>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isGeneral }}">
+      <div>
+        <div style="font-family:var(--font-heading); font-weight:var(--font-heading-weight); font-size:22px;">To-Dos</div>
+        <div style="font-size:13px; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin:2px 0 var(--space-4);">Anything that doesn't fit elsewhere.</div>
+
+        <sc-if value="{{ noTodos }}"><div style="font-size:13px; font-style:italic; color:color-mix(in srgb, var(--color-text) 55%, transparent);">Nothing on your list — nice.</div></sc-if>
+
+        <sc-for list="{{ openTodos }}" as="item" hint-placeholder-count="3">
+          <div class="card" style="margin-bottom:var(--space-2); flex-direction:row; align-items:flex-start; gap:var(--space-3);">
+            <input type="checkbox" checked="{{ item.done }}" onChange="{{ item.toggle }}" style="width:20px; height:20px; margin-top:2px; accent-color:var(--color-accent); flex-shrink:0;" />
+            <div style="flex:1;">
+              <div class="card-title">{{ item.text }}</div>
+              <div class="card-meta" style="color:{{ item.priorityColor }};">{{ item.priorityLabel }} PRIORITY</div>
+            </div>
+            <button class="btn btn-ghost btn-icon" onClick="{{ item.edit }}">✎</button>
+            <button class="btn btn-ghost btn-icon" onClick="{{ item.remove }}">✕</button>
+          </div>
+        </sc-for>
+
+        <sc-if value="{{ hasDoneTodos }}">
+          <div style="font-family:var(--font-heading); font-size:15px; margin:var(--space-4) 0 var(--space-2); padding-bottom:5px; border-bottom:1px solid var(--color-divider);">Done</div>
+          <sc-for list="{{ doneTodos }}" as="item" hint-placeholder-count="1">
+            <div class="card" style="margin-bottom:var(--space-2); flex-direction:row; align-items:flex-start; gap:var(--space-3); opacity:0.6;">
+              <input type="checkbox" checked="{{ item.done }}" onChange="{{ item.toggle }}" style="width:20px; height:20px; margin-top:2px; accent-color:var(--color-accent); flex-shrink:0;" />
+              <div style="flex:1;"><div class="card-title" style="text-decoration:line-through;">{{ item.text }}</div></div>
+              <button class="btn btn-ghost btn-icon" onClick="{{ item.edit }}">✎</button>
+              <button class="btn btn-ghost btn-icon" onClick="{{ item.remove }}">✕</button>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isMedical }}">
+      <div>
+        <div style="font-family:var(--font-heading); font-weight:var(--font-heading-weight); font-size:22px;">Health</div>
+        <div style="font-size:13px; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin:2px 0 var(--space-4);">Appointments and ongoing care.</div>
+
+        <div style="font-family:var(--font-heading); font-size:15px; margin:0 0 var(--space-2); padding-bottom:5px; border-bottom:1px solid var(--color-divider);">Appointments</div>
+        <sc-if value="{{ noAppts }}"><div style="font-size:13px; font-style:italic; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom:var(--space-3);">No appointments logged yet.</div></sc-if>
+        <sc-for list="{{ appts }}" as="item" hint-placeholder-count="2">
+          <div class="card" style="margin-bottom:var(--space-2); flex-direction:row; align-items:flex-start; gap:var(--space-3);">
+            <div style="flex:1;">
+              <div class="card-title">{{ item.doctor }} — {{ item.reason }}</div>
+              <div class="card-meta">{{ item.dateLabel }}</div>
+            </div>
+            <button class="btn btn-ghost btn-icon" onClick="{{ item.edit }}">✎</button>
+            <button class="btn btn-ghost btn-icon" onClick="{{ item.remove }}">✕</button>
+          </div>
+        </sc-for>
+
+        <div style="font-family:var(--font-heading); font-size:15px; margin:var(--space-4) 0 var(--space-2); padding-bottom:5px; border-bottom:1px solid var(--color-divider);">Ongoing issues</div>
+        <sc-if value="{{ noIssues }}"><div style="font-size:13px; font-style:italic; color:color-mix(in srgb, var(--color-text) 55%, transparent);">No issues tracked yet.</div></sc-if>
+        <sc-for list="{{ issues }}" as="item" hint-placeholder-count="2">
+          <div class="card" style="margin-bottom:var(--space-2); flex-direction:row; align-items:flex-start; gap:var(--space-3);">
+            <div style="flex:1;">
+              <div class="card-title">{{ item.issue }}</div>
+              <sc-if value="{{ item.hasNotes }}"><div style="font-size:13px; opacity:0.8; margin-top:4px;">{{ item.notes }}</div></sc-if>
+            </div>
+            <div style="display:flex; align-items:center; gap:var(--space-2);">
+              <span class="tag {{ item.tagClass }}">{{ item.statusLabel }}</span>
+              <button class="btn btn-ghost btn-icon" onClick="{{ item.cycle }}">↻</button>
+              <button class="btn btn-ghost btn-icon" onClick="{{ item.edit }}">✎</button>
+              <button class="btn btn-ghost btn-icon" onClick="{{ item.remove }}">✕</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isCareer }}">
+      <div>
+        <div style="font-family:var(--font-heading); font-weight:var(--font-heading-weight); font-size:22px;">Career</div>
+        <div style="font-size:13px; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin:2px 0 var(--space-4);">Track goals from idea to done.</div>
+        <sc-if value="{{ noGoals }}"><div style="font-size:13px; font-style:italic; color:color-mix(in srgb, var(--color-text) 55%, transparent);">No goals yet — add your first one below.</div></sc-if>
+        <sc-for list="{{ goals }}" as="item" hint-placeholder-count="2">
+          <div class="card" style="margin-bottom:var(--space-2); flex-direction:row; align-items:flex-start; gap:var(--space-3);">
+            <div style="flex:1;">
+              <div class="card-title">{{ item.goal }}</div>
+              <sc-if value="{{ item.hasDeadline }}"><div class="card-meta">Target: {{ item.deadline }}</div></sc-if>
+              <sc-if value="{{ item.hasNotes }}"><div style="font-size:13px; opacity:0.8; margin-top:4px;">{{ item.notes }}</div></sc-if>
+
+              <sc-if value="{{ item.hasSubtasks }}">
+                <div style="margin-top:8px; display:flex; flex-direction:column; gap:2px;">
+                  <sc-for list="{{ item.subtasks }}" as="sub" hint-placeholder-count="2">
+                    <div style="display:flex; align-items:center; gap:8px; padding:2px 0;">
+                      <input type="checkbox" checked="{{ sub.done }}" onChange="{{ sub.toggle }}" style="width:16px; height:16px; accent-color:var(--color-accent); flex-shrink:0;" />
+                      <div style="flex:1; font-size:12.5px; {{ sub.textStyle }}">{{ sub.text }}</div>
+                      <button class="btn btn-ghost btn-icon" style="width:24px; height:24px;" onClick="{{ sub.remove }}">✕</button>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <form onSubmit="{{ item.addSubtask }}" style="display:flex; gap:6px; margin-top:8px;">
+                <input class="input" type="text" name="subtask" placeholder="Add a step…" style="font-size:12.5px; min-height:30px; padding:4px 8px;" />
+                <button type="submit" class="btn btn-ghost" style="font-size:11px; padding:4px 10px; flex-shrink:0;">Add</button>
+              </form>
+            </div>
+            <div style="display:flex; align-items:center; gap:var(--space-2);">
+              <sc-if value="{{ item.hasSubtasks }}"><span style="font-size:11px; color:color-mix(in srgb, var(--color-text) 55%, transparent);">{{ item.subtaskProgress }}</span></sc-if>
+              <span class="tag {{ item.tagClass }}">{{ item.statusLabel }}</span>
+              <button class="btn btn-ghost btn-icon" onClick="{{ item.cycle }}">↻</button>
+              <button class="btn btn-ghost btn-icon" onClick="{{ item.edit }}">✎</button>
+              <button class="btn btn-ghost btn-icon" onClick="{{ item.remove }}">✕</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isHome }}">
+      <div>
+        <div style="font-family:var(--font-heading); font-weight:var(--font-heading-weight); font-size:22px;">Home</div>
+        <div style="font-size:13px; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin:2px 0 var(--space-3);">Projects by room — tap a room to filter.</div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-2); margin-bottom:var(--space-4);">
+          <button class="tag {{ allRoomTagClass }}" style="border:1px solid var(--color-divider); cursor:pointer;" onClick="{{ selectAllRooms }}">All</button>
+          <sc-for list="{{ rooms }}" as="room" hint-placeholder-count="4">
+            <div class="tag {{ room.tagClass }}" style="border:1px solid var(--color-divider); display:inline-flex; align-items:center; gap:6px; padding-right:6px;">
+              <button style="background:none; border:none; cursor:pointer; font:inherit; color:inherit; padding:0;" onClick="{{ room.onSelect }}">{{ room.name }}</button>
+              <button style="background:none; border:none; cursor:pointer; color:inherit; opacity:0.6; font-size:10px; padding:0;" onClick="{{ room.onDelete }}">✕</button>
+            </div>
+          </sc-for>
+          <button class="btn btn-ghost" style="font-size:11px; padding:3px 10px;" onClick="{{ openRoomSheet }}">+ Room</button>
+        </div>
+
+        <div style="font-family:var(--font-heading); font-size:15px; margin:0 0 var(--space-2); padding-bottom:5px; border-bottom:1px solid var(--color-divider);">{{ roomHeading }}</div>
+        <sc-if value="{{ noProjects }}"><div style="font-size:13px; font-style:italic; color:color-mix(in srgb, var(--color-text) 55%, transparent);">No projects here yet.</div></sc-if>
+        <sc-for list="{{ filteredProjects }}" as="item" hint-placeholder-count="2">
+          <div class="card" style="margin-bottom:var(--space-2); flex-direction:row; align-items:flex-start; gap:var(--space-3);">
+            <div style="flex:1;">
+              <div class="card-title">{{ item.title }}</div>
+              <div class="card-meta">{{ item.room }} · <span style="color:{{ item.priorityColor }};">{{ item.priorityLabel }}</span></div>
+              <sc-if value="{{ item.hasNotes }}"><div style="font-size:13px; opacity:0.8; margin-top:4px;">{{ item.notes }}</div></sc-if>
+            </div>
+            <div style="display:flex; align-items:center; gap:var(--space-2);">
+              <span class="tag {{ item.tagClass }}">{{ item.statusLabel }}</span>
+              <button class="btn btn-ghost btn-icon" onClick="{{ item.cycle }}">↻</button>
+              <button class="btn btn-ghost btn-icon" onClick="{{ item.edit }}">✎</button>
+              <button class="btn btn-ghost btn-icon" onClick="{{ item.remove }}">✕</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isChores }}">
+      <div>
+        <div style="font-family:var(--font-heading); font-weight:var(--font-heading-weight); font-size:22px;">Chores</div>
+        <div style="font-size:13px; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin:2px 0 var(--space-4);">Weekly and monthly resets.</div>
+
+        <div style="display:flex; align-items:baseline; justify-content:space-between; margin:0 0 var(--space-2); padding-bottom:5px; border-bottom:1px solid var(--color-divider);">
+          <div style="font-family:var(--font-heading); font-size:15px;">Daily</div>
+          <div style="font-size:11px; color:color-mix(in srgb, var(--color-text) 55%, transparent);">{{ dayResetLabel }}</div>
+        </div>
+        <sc-if value="{{ noDaily }}"><div style="font-size:13px; font-style:italic; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom:var(--space-3);">No daily chores yet.</div></sc-if>
+        <sc-for list="{{ dailyChores }}" as="item" hint-placeholder-count="2">
+          <div class="card" style="margin-bottom:var(--space-2); flex-direction:row; align-items:flex-start; gap:var(--space-3);">
+            <input type="checkbox" checked="{{ item.checked }}" onChange="{{ item.toggle }}" style="width:20px; height:20px; margin-top:2px; accent-color:var(--color-accent); flex-shrink:0;" />
+            <div style="flex:1;"><div class="card-title" style="{{ item.textStyle }}">{{ item.name }}</div></div>
+            <button class="btn btn-ghost btn-icon" onClick="{{ item.edit }}">✎</button>
+            <button class="btn btn-ghost btn-icon" onClick="{{ item.remove }}">✕</button>
+          </div>
+        </sc-for>
+
+        <div style="display:flex; align-items:baseline; justify-content:space-between; margin:var(--space-4) 0 var(--space-2); padding-bottom:5px; border-bottom:1px solid var(--color-divider);">
+          <div style="font-family:var(--font-heading); font-size:15px;">Weekly</div>
+          <div style="font-size:11px; color:color-mix(in srgb, var(--color-text) 55%, transparent);">{{ weekResetLabel }}</div>
+        </div>
+        <sc-if value="{{ noWeekly }}"><div style="font-size:13px; font-style:italic; color:color-mix(in srgb, var(--color-text) 55%, transparent); margin-bottom:var(--space-3);">No weekly chores yet.</div></sc-if>
+        <sc-for list="{{ weeklyChores }}" as="item" hint-placeholder-count="2">
+          <div class="card" style="margin-bottom:var(--space-2); flex-direction:row; align-items:flex-start; gap:var(--space-3);">
+            <input type="checkbox" checked="{{ item.checked }}" onChange="{{ item.toggle }}" style="width:20px; height:20px; margin-top:2px; accent-color:var(--color-accent); flex-shrink:0;" />
+            <div style="flex:1;"><div class="card-title" style="{{ item.textStyle }}">{{ item.name }}</div></div>
+            <button class="btn btn-ghost btn-icon" onClick="{{ item.edit }}">✎</button>
+            <button class="btn btn-ghost btn-icon" onClick="{{ item.remove }}">✕</button>
+          </div>
+        </sc-for>
+
+        <div style="display:flex; align-items:baseline; justify-content:space-between; margin:var(--space-4) 0 var(--space-2); padding-bottom:5px; border-bottom:1px solid var(--color-divider);">
+          <div style="font-family:var(--font-heading); font-size:15px;">Monthly</div>
+          <div style="font-size:11px; color:color-mix(in srgb, var(--color-text) 55%, transparent);">{{ monthResetLabel }}</div>
+        </div>
+        <sc-if value="{{ noMonthly }}"><div style="font-size:13px; font-style:italic; color:color-mix(in srgb, var(--color-text) 55%, transparent);">No monthly chores yet.</div></sc-if>
+        <sc-for list="{{ monthlyChores }}" as="item" hint-placeholder-count="2">
+          <div class="card" style="margin-bottom:var(--space-2); flex-direction:row; align-items:flex-start; gap:var(--space-3);">
+            <input type="checkbox" checked="{{ item.checked }}" onChange="{{ item.toggle }}" style="width:20px; height:20px; margin-top:2px; accent-color:var(--color-accent); flex-shrink:0;" />
+            <div style="flex:1;"><div class="card-title" style="{{ item.textStyle }}">{{ item.name }}</div></div>
+            <button class="btn btn-ghost btn-icon" onClick="{{ item.edit }}">✎</button>
+            <button class="btn btn-ghost btn-icon" onClick="{{ item.remove }}">✕</button>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+  </div>
+
+  <sc-if value="{{ showFab }}">
+    <button onClick="{{ fabAction }}" style="position:absolute; right:var(--space-4); bottom:calc(76px + env(safe-area-inset-bottom)); width:52px; height:52px; border-radius:50%; background:var(--color-bg); border:1.5px solid var(--color-accent); color:var(--color-accent); box-shadow:var(--shadow-lg); display:flex; align-items:center; justify-content:center; cursor:pointer;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+    </button>
+  </sc-if>
+
+  <nav style="display:flex; flex-shrink:0; border-top:1px solid var(--color-divider); background:var(--color-surface); padding:var(--space-2) 0 calc(var(--space-1) + env(safe-area-inset-bottom));">
+    <button onClick="{{ setTabToday }}" style="{{ todayTabStyle }}">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+      <span>Dashboard</span>
+    </button>
+    <button onClick="{{ setTabGeneral }}" style="{{ generalTabStyle }}">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12"></path><path d="M9 12h12"></path><path d="M9 18h12"></path><path d="m3 6 1.5 1.5L7 5"></path><path d="m3 12 1.5 1.5L7 11"></path><path d="m3 18 1.5 1.5L7 17"></path></svg>
+      <span>To-Dos</span>
+    </button>
+    <button onClick="{{ setTabMedical }}" style="{{ medicalTabStyle }}">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.35-9.5-9C1 7.5 2.5 4 6 4c2 0 3.5 1.2 4 2.2C10.5 5.2 12 4 14 4c3.5 0 5 3.5 3.5 7-2.5 4.65-9.5 9-9.5 9z"></path></svg>
+      <span>Health</span>
+    </button>
+    <button onClick="{{ setTabCareer }}" style="{{ careerTabStyle }}">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg>
+      <span>Career</span>
+    </button>
+    <button onClick="{{ setTabHome }}" style="{{ homeTabStyle }}">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"></path><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"></path></svg>
+      <span>Home</span>
+    </button>
+    <button onClick="{{ setTabChores }}" style="{{ choresTabStyle }}">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 3v6h-6"></path></svg>
+      <span>Chores</span>
+    </button>
+  </nav>
+
+  <sc-if value="{{ sheetOpen }}">
+    <div style="position:fixed; inset:0; z-index:50; display:flex; align-items:flex-end; justify-content:center; background:color-mix(in srgb, var(--color-neutral-900) 55%, transparent);" onClick="{{ closeSheet }}">
+      <div style="width:100%; max-width:480px; background:var(--color-surface); border-top-left-radius:var(--radius-lg); border-top-right-radius:var(--radius-lg); box-shadow:var(--shadow-lg); border:1px solid var(--color-divider); border-bottom:none; padding:var(--space-4); padding-bottom:calc(var(--space-4) + env(safe-area-inset-bottom)); max-height:80vh; overflow-y:auto;" onClick="{{ stopClick }}">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-3);">
+          <div style="font-family:var(--font-heading); font-weight:var(--font-heading-weight); font-size:20px;">{{ sheetTitle }}</div>
+          <button class="btn btn-ghost btn-icon" onClick="{{ closeSheet }}">✕</button>
+        </div>
+
+        <sc-if value="{{ isSheetTodo }}">
+          <form onSubmit="{{ submitTodo }}" style="display:flex; flex-direction:column; gap:var(--space-3);">
+            <div class="field"><label>Task</label><input class="input" type="text" name="text" placeholder="What needs doing?" defaultValue="{{ editText }}" /></div>
+            <div class="field"><label>Priority</label>
+              <div class="seg">
+                <label class="seg-opt"><input type="radio" name="priority" value="low" defaultChecked="{{ isPriorityLow }}" /><span>Low</span></label>
+                <label class="seg-opt"><input type="radio" name="priority" value="med" defaultChecked="{{ isPriorityMed }}" /><span>Medium</span></label>
+                <label class="seg-opt"><input type="radio" name="priority" value="high" defaultChecked="{{ isPriorityHigh }}" /><span>High</span></label>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">{{ todoBtnLabel }}</button>
+          </form>
+        </sc-if>
+
+        <sc-if value="{{ isSheetMedical }}">
+          <div class="seg" style="margin-bottom:var(--space-3);">
+            <label class="seg-opt"><input type="radio" name="mode" checked="{{ isApptMode }}" onChange="{{ setModeAppt }}" /><span>Appointment</span></label>
+            <label class="seg-opt"><input type="radio" name="mode" checked="{{ isIssueMode }}" onChange="{{ setModeIssue }}" /><span>Issue</span></label>
+          </div>
+          <sc-if value="{{ isApptMode }}">
+            <form onSubmit="{{ submitAppt }}" style="display:flex; flex-direction:column; gap:var(--space-3);">
+              <div style="display:flex; gap:var(--space-3);">
+                <div class="field" style="flex:1;"><label>Date</label><input class="input" type="date" name="date" defaultValue="{{ editDate }}" /></div>
+                <div class="field" style="flex:1;"><label>Time</label><input class="input" type="time" name="time" defaultValue="{{ editTime }}" /></div>
+              </div>
+              <div class="field"><label>Doctor / clinic</label><input class="input" type="text" name="doctor" placeholder="Dr. Patel" defaultValue="{{ editDoctor }}" /></div>
+              <div class="field"><label>Reason</label><input class="input" type="text" name="reason" placeholder="Annual checkup" defaultValue="{{ editReason }}" /></div>
+              <button type="submit" class="btn btn-primary btn-block">{{ apptBtnLabel }}</button>
+            </form>
+          </sc-if>
+          <sc-if value="{{ isIssueMode }}">
+            <form onSubmit="{{ submitIssue }}" style="display:flex; flex-direction:column; gap:var(--space-3);">
+              <div class="field"><label>Condition</label><input class="input" type="text" name="issue" placeholder="e.g. Knee pain" defaultValue="{{ editIssueText }}" /></div>
+              <div class="field"><label>Status</label>
+                <div class="seg">
+                  <label class="seg-opt"><input type="radio" name="status" value="open" defaultChecked="{{ isStatusOpen }}" /><span>Active</span></label>
+                  <label class="seg-opt"><input type="radio" name="status" value="progress" defaultChecked="{{ isStatusProgress }}" /><span>Improving</span></label>
+                  <label class="seg-opt"><input type="radio" name="status" value="done" defaultChecked="{{ isStatusDone }}" /><span>Resolved</span></label>
+                </div>
+              </div>
+              <div class="field"><label>Notes</label><textarea class="input" name="notes" placeholder="Symptoms, meds, follow-ups" defaultValue="{{ editIssueNotes }}"></textarea></div>
+              <button type="submit" class="btn btn-primary btn-block">{{ issueBtnLabel }}</button>
+            </form>
+          </sc-if>
+        </sc-if>
+
+        <sc-if value="{{ isSheetGoal }}">
+          <form onSubmit="{{ submitGoal }}" style="display:flex; flex-direction:column; gap:var(--space-3);">
+            <div class="field"><label>Goal</label><input class="input" type="text" name="goal" placeholder="Get AWS certified" defaultValue="{{ editGoalText }}" /></div>
+            <div class="field"><label>Target date (optional)</label><input class="input" type="text" name="deadline" placeholder="e.g. Q4 2026" defaultValue="{{ editDeadline }}" /></div>
+            <div class="field"><label>Notes</label><textarea class="input" name="notes" placeholder="Next steps" defaultValue="{{ editGoalNotes }}"></textarea></div>
+            <button type="submit" class="btn btn-primary btn-block">{{ goalBtnLabel }}</button>
+          </form>
+        </sc-if>
+
+        <sc-if value="{{ isSheetProject }}">
+          <form onSubmit="{{ submitProject }}" style="display:flex; flex-direction:column; gap:var(--space-3);">
+            <div class="field"><label>Room</label>
+              <select class="input" name="room" defaultValue="{{ editProjectRoom }}">
+                <sc-for list="{{ roomOptions }}" as="room" hint-placeholder-count="3">
+                  <option value="{{ room.name }}">{{ room.name }}</option>
+                </sc-for>
+              </select>
+            </div>
+            <div class="field"><label>Project</label><input class="input" type="text" name="title" placeholder="Repaint walls" defaultValue="{{ editProjectTitle }}" /></div>
+            <div class="field"><label>Priority</label>
+              <div class="seg">
+                <label class="seg-opt"><input type="radio" name="priority" value="low" defaultChecked="{{ isPriorityLow }}" /><span>Low</span></label>
+                <label class="seg-opt"><input type="radio" name="priority" value="med" defaultChecked="{{ isPriorityMed }}" /><span>Medium</span></label>
+                <label class="seg-opt"><input type="radio" name="priority" value="high" defaultChecked="{{ isPriorityHigh }}" /><span>High</span></label>
+              </div>
+            </div>
+            <div class="field"><label>Notes</label><textarea class="input" name="notes" defaultValue="{{ editProjectNotes }}"></textarea></div>
+            <button type="submit" class="btn btn-primary btn-block">{{ projectBtnLabel }}</button>
+          </form>
+        </sc-if>
+
+        <sc-if value="{{ isSheetRoom }}">
+          <form onSubmit="{{ submitRoom }}" style="display:flex; flex-direction:column; gap:var(--space-3);">
+            <div class="field"><label>Room name</label><input class="input" type="text" name="room" placeholder="e.g. Attic" /></div>
+            <button type="submit" class="btn btn-primary btn-block">Add room</button>
+          </form>
+        </sc-if>
+
+        <sc-if value="{{ isSheetChore }}">
+          <form onSubmit="{{ submitChore }}" style="display:flex; flex-direction:column; gap:var(--space-3);">
+            <div class="field"><label>Chore</label><input class="input" type="text" name="name" placeholder="Vacuum living room" defaultValue="{{ editChoreName }}" /></div>
+            <div class="field"><label>Frequency</label>
+              <div class="seg">
+                <label class="seg-opt"><input type="radio" name="frequency" value="daily" defaultChecked="{{ isFreqDaily }}" /><span>Daily</span></label>
+                <label class="seg-opt"><input type="radio" name="frequency" value="weekly" defaultChecked="{{ isFreqWeekly }}" /><span>Weekly</span></label>
+                <label class="seg-opt"><input type="radio" name="frequency" value="monthly" defaultChecked="{{ isFreqMonthly }}" /><span>Monthly</span></label>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">{{ choreBtnLabel }}</button>
+          </form>
+        </sc-if>
+
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844},&quot;startTab&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;today&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;today&quot;,&quot;general&quot;,&quot;medical&quot;,&quot;career&quot;,&quot;home&quot;,&quot;chores&quot;],&quot;section&quot;:&quot;Behavior&quot;},&quot;hideCompleted&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      activeTab: props.startTab || 'today',
+      data: this.loadData(),
+      selectedRoom: 'All',
+      sheetOpen: false,
+      sheetType: null,
+      medicalMode: 'appt',
+      editKey: null,
+      editId: null,
+      notifEnabled: (typeof Notification !== 'undefined' && Notification.permission === 'granted') && localStorage.getItem('organizer-notif-on') === '1',
+    };
+  }
+
+  componentDidMount() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').then(reg => { this._swReg = reg; }).catch(() => {});
+    }
+    this._notifTimer = setInterval(() => this.checkNotifications(), 60000);
+    this.checkNotifications();
+  }
+  componentWillUnmount() {
+    if (this._notifTimer) clearInterval(this._notifTimer);
+  }
+
+  async toggleNotifications() {
+    if (this.state.notifEnabled) {
+      localStorage.setItem('organizer-notif-on', '0');
+      this.setState({ notifEnabled: false });
+      return;
+    }
+    if (typeof Notification === 'undefined') {
+      alert('This browser does not support notifications. On iPhone, add this app to your Home Screen first (Share → Add to Home Screen), then open it from there and try again.');
+      return;
+    }
+    let perm = Notification.permission;
+    if (perm !== 'granted') {
+      try { perm = await Notification.requestPermission(); }
+      catch (e) { perm = 'denied'; }
+    }
+    if (perm === 'granted') {
+      localStorage.setItem('organizer-notif-on', '1');
+      this.setState({ notifEnabled: true });
+      this.showNotification('Reminders on', { body: "You'll get alerts for appointments and due chores." });
+      this.checkNotifications();
+    } else {
+      alert('Notifications are blocked. Enable them for this site/app in your browser or phone settings, then try again.');
+    }
+  }
+
+  showNotification(title, opts) {
+    if (this._swReg && this._swReg.showNotification) {
+      this._swReg.showNotification(title, opts);
+    } else {
+      try { new Notification(title, opts); } catch (e) {}
+    }
+  }
+
+  notifiedSet() {
+    try { return new Set(JSON.parse(localStorage.getItem('organizer-notified') || '[]')); } catch (e) { return new Set(); }
+  }
+  saveNotified(set) {
+    try { localStorage.setItem('organizer-notified', JSON.stringify([...set].slice(-200))); } catch (e) {}
+  }
+
+  checkNotifications() {
+    if (!this.state.notifEnabled || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const data = this.state.data;
+    const now = new Date();
+    const notified = this.notifiedSet();
+    let changed = false;
+
+    data.medicalAppointments.forEach(a => {
+      if (!a.date) return;
+      const when = new Date(a.date + 'T' + (a.time || '09:00') + ':00');
+      const mins = (when - now) / 60000;
+      const hourKey = 'appt-1h-' + a.id;
+      if (mins > 0 && mins <= 60 && !notified.has(hourKey)) {
+        this.showNotification('Upcoming appointment', { body: a.doctor + ' — ' + (a.reason || 'Appointment') + ' at ' + this.fmtTime(a.time) });
+        notified.add(hourKey); changed = true;
+      }
+      const dayKey = 'appt-1d-' + a.id;
+      if (mins > 60 && mins <= 1440 && !notified.has(dayKey)) {
+        this.showNotification('Appointment tomorrow', { body: a.doctor + ' — ' + (a.reason || 'Appointment') + ' at ' + this.fmtTime(a.time) });
+        notified.add(dayKey); changed = true;
+      }
+    });
+
+    const wk = this.weekKey(), mo = this.monthKey(), dy = this.dayKey();
+    const hour = now.getHours();
+    const isFriday = now.getDay() === 5;
+
+    const dailyChores = data.chores.filter(c => c.frequency === 'daily');
+    dailyChores.forEach(c => {
+      const checked = c.lastReset === dy && c.checked;
+      if (checked || hour < 18) return;
+      const key = 'daily-' + c.id + '-' + dy;
+      if (!notified.has(key)) { this.showNotification('Chore due', { body: c.name + ' (daily)' }); notified.add(key); changed = true; }
+    });
+
+    const weeklyChores = data.chores.filter(c => c.frequency === 'weekly');
+    if (hour === 12 && weeklyChores.length) {
+      const openWeekly = weeklyChores.filter(c => !(c.lastReset === wk && c.checked));
+      const key = 'weekly-noon-' + wk + '-' + dy;
+      if (openWeekly.length && !notified.has(key)) {
+        this.showNotification('Weekly chores due', { body: openWeekly.length + ' chore(s) still open this week' });
+        notified.add(key); changed = true;
+      }
+    }
+
+    const monthlyChores = data.chores.filter(c => c.frequency === 'monthly');
+    if (isFriday && hour === 11 && monthlyChores.length) {
+      const openMonthly = monthlyChores.filter(c => !(c.lastReset === mo && c.checked));
+      const key = 'monthly-fri11-' + mo + '-' + dy;
+      if (openMonthly.length && !notified.has(key)) {
+        this.showNotification('Monthly chores due', { body: openMonthly.length + ' chore(s) still open this month' });
+        notified.add(key); changed = true;
+      }
+    }
+
+    if (changed) this.saveNotified(notified);
+  }
+
+  loadData() {
+    let data = null;
+    try {
+      const raw = localStorage.getItem('organizer-data-v2');
+      data = raw ? JSON.parse(raw) : null;
+    } catch (e) { data = null; }
+    if (!data) {
+      data = {
+        generalTodos: [], medicalAppointments: [], medicalIssues: [], careerGoals: [],
+        homeRooms: ['Kitchen', 'Living Room', 'Bedroom', 'Bathroom', 'Garage', 'Yard'],
+        homeProjects: [], chores: [],
+      };
+    }
+    return data;
+  }
+
+  persist(data) {
+    try { localStorage.setItem('organizer-data-v2', JSON.stringify(data)); } catch (e) {}
+  }
+
+  uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  fmtDate(d) {
+    if (!d) return '';
+    try {
+      const dt = new Date(d + 'T00:00:00');
+      return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    } catch (e) { return d; }
+  }
+  fmtTime(t) {
+    if (!t) return '';
+    try {
+      const [h, m] = t.split(':');
+      const dt = new Date(); dt.setHours(+h, +m, 0, 0);
+      return dt.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    } catch (e) { return t; }
+  }
+
+  weekKey() {
+    const now = new Date();
+    const jan1 = new Date(now.getFullYear(), 0, 1);
+    const days = Math.floor((now - jan1) / 86400000);
+    const week = Math.ceil((days + jan1.getDay() + 1) / 7);
+    return now.getFullYear() + '-W' + week;
+  }
+  monthKey() {
+    const now = new Date();
+    return now.getFullYear() + '-M' + (now.getMonth() + 1);
+  }
+  dayKey() {
+    const now = new Date();
+    return now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+  }
+  prioRank(p) { return p === 'high' ? 2 : p === 'low' ? 0 : 1; }
+
+  setTab(id) { this.setState({ activeTab: id, sheetOpen: false }); }
+  openSheet(type) { this.setState({ sheetOpen: true, sheetType: type, medicalMode: 'appt', editKey: null, editId: null }); }
+  openEdit(type, key, id) {
+    this.setState({
+      sheetOpen: true, sheetType: type, editKey: key, editId: id,
+      medicalMode: key === 'medicalAppointments' ? 'appt' : key === 'medicalIssues' ? 'issue' : this.state.medicalMode,
+    });
+  }
+  closeSheet() { this.setState({ sheetOpen: false, editKey: null, editId: null }); }
+  deleteRoom(name) {
+    const data = { ...this.state.data };
+    data.homeRooms = data.homeRooms.filter(r => r !== name);
+    this.persist(data);
+    this.setState({ data, selectedRoom: this.state.selectedRoom === name ? 'All' : this.state.selectedRoom });
+  }
+
+  pushItem(key, item) {
+    const data = { ...this.state.data };
+    data[key] = [...data[key], item];
+    this.persist(data);
+    this.setState({ data });
+    this.closeSheet();
+  }
+  updateItem(key, id, fn) {
+    const data = { ...this.state.data };
+    data[key] = data[key].map(it => it.id === id ? fn({ ...it }) : it);
+    this.persist(data);
+    this.setState({ data });
+  }
+  deleteItem(key, id) {
+    const data = { ...this.state.data };
+    data[key] = data[key].filter(it => it.id !== id);
+    this.persist(data);
+    this.setState({ data });
+  }
+  addSubtaskToGoal(goalId, text) {
+    this.updateItem('careerGoals', goalId, it => { it.subtasks = [...(it.subtasks || []), { id: this.uid(), text, done: false }]; return it; });
+  }
+  toggleSubtask(goalId, subId) {
+    this.updateItem('careerGoals', goalId, it => { it.subtasks = (it.subtasks || []).map(s => s.id === subId ? { ...s, done: !s.done } : s); return it; });
+  }
+  removeSubtask(goalId, subId) {
+    this.updateItem('careerGoals', goalId, it => { it.subtasks = (it.subtasks || []).filter(s => s.id !== subId); return it; });
+  }
+  cycleStatus(key, id) {
+    this.updateItem(key, id, it => {
+      it.status = it.status === 'open' ? 'progress' : it.status === 'progress' ? 'done' : 'open';
+      return it;
+    });
+  }
+  selectRoom(name) { this.setState({ selectedRoom: name }); }
+
+  submitTodo(e) {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const text = (fd.get('text') || '').trim();
+    if (!text) return;
+    const priority = fd.get('priority') || 'med';
+    if (this.state.editId) { this.updateItem('generalTodos', this.state.editId, it => ({ ...it, text, priority })); this.closeSheet(); }
+    else this.pushItem('generalTodos', { id: this.uid(), text, priority, done: false });
+  }
+  submitAppt(e) {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const doctor = (fd.get('doctor') || '').trim();
+    if (!doctor) return;
+    const payload = { date: fd.get('date') || '', time: fd.get('time') || '', doctor, reason: fd.get('reason') || '' };
+    if (this.state.editId) { this.updateItem('medicalAppointments', this.state.editId, it => ({ ...it, ...payload })); this.closeSheet(); }
+    else this.pushItem('medicalAppointments', { id: this.uid(), ...payload });
+  }
+  submitIssue(e) {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const issue = (fd.get('issue') || '').trim();
+    if (!issue) return;
+    const payload = { issue, status: fd.get('status') || 'open', notes: fd.get('notes') || '' };
+    if (this.state.editId) { this.updateItem('medicalIssues', this.state.editId, it => ({ ...it, ...payload })); this.closeSheet(); }
+    else this.pushItem('medicalIssues', { id: this.uid(), ...payload });
+  }
+  submitGoal(e) {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const goal = (fd.get('goal') || '').trim();
+    if (!goal) return;
+    const payload = { goal, deadline: fd.get('deadline') || '', notes: fd.get('notes') || '' };
+    if (this.state.editId) { this.updateItem('careerGoals', this.state.editId, it => ({ ...it, ...payload })); this.closeSheet(); }
+    else this.pushItem('careerGoals', { id: this.uid(), ...payload, status: 'open' });
+  }
+  submitProject(e) {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const title = (fd.get('title') || '').trim();
+    if (!title) return;
+    const payload = { room: fd.get('room') || '', title, priority: fd.get('priority') || 'med', notes: fd.get('notes') || '' };
+    if (this.state.editId) { this.updateItem('homeProjects', this.state.editId, it => ({ ...it, ...payload })); this.closeSheet(); }
+    else this.pushItem('homeProjects', { id: this.uid(), ...payload, status: 'open' });
+  }
+  submitRoom(e) {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const name = (fd.get('room') || '').trim();
+    if (name) {
+      const data = { ...this.state.data };
+      if (!data.homeRooms.includes(name)) {
+        data.homeRooms = [...data.homeRooms, name];
+        this.persist(data);
+        this.setState({ data });
+      }
+    }
+    this.closeSheet();
+  }
+  submitChore(e) {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const name = (fd.get('name') || '').trim();
+    if (!name) return;
+    const frequency = fd.get('frequency') || 'weekly';
+    if (this.state.editId) { this.updateItem('chores', this.state.editId, it => ({ ...it, name, frequency })); this.closeSheet(); }
+    else this.pushItem('chores', { id: this.uid(), name, frequency, checked: false, lastReset: '' });
+  }
+
+  priorityColor(p) { return p === 'high' ? '#e05a4e' : p === 'low' ? '#5a9e6f' : '#c9a227'; }
+  decorateTodo(t) {
+    return { ...t, toggle: () => this.updateItem('generalTodos', t.id, it => { it.done = !it.done; return it; }), remove: () => this.deleteItem('generalTodos', t.id), edit: () => this.openEdit('todo', 'generalTodos', t.id), priorityLabel: (t.priority || 'med').toUpperCase(), priorityColor: this.priorityColor(t.priority) };
+  }
+  decorateAppt(a) {
+    const dateLabel = this.fmtDate(a.date) + (a.time ? ' · ' + this.fmtTime(a.time) : '');
+    return { ...a, remove: () => this.deleteItem('medicalAppointments', a.id), edit: () => this.openEdit('medical', 'medicalAppointments', a.id), dateLabel };
+  }
+  statusTag(status) {
+    return status === 'done' ? { label: 'Resolved', cls: 'tag-neutral' } : status === 'progress' ? { label: 'Improving', cls: 'tag-accent-2' } : { label: 'Active', cls: 'tag-accent' };
+  }
+  decorateIssue(i) {
+    const t = i.status === 'done' ? { label: 'Resolved', cls: 'tag-neutral' } : i.status === 'progress' ? { label: 'Improving', cls: 'tag-accent-2' } : { label: 'Active', cls: 'tag-accent' };
+    return { ...i, remove: () => this.deleteItem('medicalIssues', i.id), cycle: () => this.cycleStatus('medicalIssues', i.id), edit: () => this.openEdit('medical', 'medicalIssues', i.id), statusLabel: t.label, tagClass: t.cls, hasNotes: !!i.notes };
+  }
+  decorateGoal(g) {
+    const t = g.status === 'done' ? { label: 'Done', cls: 'tag-neutral' } : g.status === 'progress' ? { label: 'In Progress', cls: 'tag-accent-2' } : { label: 'Not Started', cls: 'tag-accent' };
+    const subtasks = (g.subtasks || []).map(s => ({ ...s, textStyle: s.done ? { textDecoration: 'line-through', opacity: 0.55 } : {}, toggle: () => this.toggleSubtask(g.id, s.id), remove: () => this.removeSubtask(g.id, s.id) }));
+    const doneCount = subtasks.filter(s => s.done).length;
+    return {
+      ...g, remove: () => this.deleteItem('careerGoals', g.id), cycle: () => this.cycleStatus('careerGoals', g.id), edit: () => this.openEdit('goal', 'careerGoals', g.id),
+      statusLabel: t.label, tagClass: t.cls, hasDeadline: !!g.deadline, hasNotes: !!g.notes,
+      subtasks, hasSubtasks: subtasks.length > 0, subtaskProgress: doneCount + '/' + subtasks.length,
+      addSubtask: (e) => { e.preventDefault(); const fd = new FormData(e.target); const text = (fd.get('subtask') || '').trim(); if (!text) return; this.addSubtaskToGoal(g.id, text); e.target.reset(); },
+    };
+  }
+  decorateProject(p) {
+    const t = p.status === 'done' ? { label: 'Done', cls: 'tag-neutral' } : p.status === 'progress' ? { label: 'In Progress', cls: 'tag-accent-2' } : { label: 'Not Started', cls: 'tag-accent' };
+    return { ...p, remove: () => this.deleteItem('homeProjects', p.id), cycle: () => this.cycleStatus('homeProjects', p.id), edit: () => this.openEdit('project', 'homeProjects', p.id), statusLabel: t.label, tagClass: t.cls, hasNotes: !!p.notes, priorityLabel: (p.priority || 'med').toUpperCase(), priorityColor: this.priorityColor(p.priority) };
+  }
+  decorateChore(c, periodKey) {
+    const checked = c.lastReset === periodKey && c.checked;
+    return { ...c, checked, textStyle: checked ? { textDecoration: 'line-through', opacity: 0.55 } : {}, toggle: () => this.updateItem('chores', c.id, it => { it.checked = !checked; it.lastReset = periodKey; return it; }), remove: () => this.deleteItem('chores', c.id), edit: () => this.openEdit('chore', 'chores', c.id) };
+  }
+
+  renderVals() {
+    const data = this.state.data;
+    const activeTab = this.state.activeTab;
+    const hideCompleted = this.props.hideCompleted || false;
+    const today = new Date();
+    const todayStr = today.toISOString().slice(0, 10);
+
+    const allTodos = data.generalTodos;
+    const openTodos = allTodos.filter(t => !t.done).map(t => this.decorateTodo(t)).sort((a, b) => this.prioRank(b.priority) - this.prioRank(a.priority));
+    const doneTodosAll = allTodos.filter(t => t.done).map(t => this.decorateTodo(t));
+    const doneTodos = hideCompleted ? [] : doneTodosAll;
+
+    const appts = [...data.medicalAppointments].sort((a, b) => ((a.date || '') + (a.time || '')).localeCompare((b.date || '') + (b.time || ''))).map(a => this.decorateAppt(a));
+    const issues = data.medicalIssues.map(i => this.decorateIssue(i));
+    const upcomingAppts = data.medicalAppointments.filter(a => a.date >= todayStr).sort((a, b) => ((a.date || '') + (a.time || '')).localeCompare((b.date || '') + (b.time || '')));
+    const nextAppt = upcomingAppts[0] || null;
+
+    const goals = data.careerGoals.map(g => this.decorateGoal(g));
+
+    const selectedRoom = this.state.selectedRoom;
+    const rooms = data.homeRooms.map(r => ({
+      name: r,
+      tagClass: selectedRoom === r ? 'tag-accent' : 'tag-neutral',
+      onSelect: () => this.selectRoom(r),
+      onDelete: () => this.deleteRoom(r),
+    }));
+    const roomOptions = data.homeRooms.map(r => ({ name: r }));
+    const filteredProjects = (selectedRoom === 'All' ? data.homeProjects : data.homeProjects.filter(p => p.room === selectedRoom)).map(p => this.decorateProject(p)).sort((a, b) => this.prioRank(b.priority) - this.prioRank(a.priority));
+
+    const dy = this.dayKey(), wk = this.weekKey(), mo = this.monthKey();
+    const dailyChoresAll = data.chores.filter(c => c.frequency === 'daily').map(c => this.decorateChore(c, dy));
+    const dailyChores = hideCompleted ? dailyChoresAll.filter(c => !c.checked) : dailyChoresAll;
+    const msLeft = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 0, 0, 0) - today;
+    const hoursLeft = Math.max(1, Math.ceil(msLeft / 3600000));
+    const dayResetLabel = hoursLeft <= 1 ? 'Resets soon' : 'Resets in ' + hoursLeft + ' hrs';
+    let weekDiff = (7 - today.getDay()) % 7; if (weekDiff === 0) weekDiff = 7;
+    const weekResetLabel = weekDiff === 1 ? 'Resets tomorrow' : 'Resets in ' + weekDiff + ' days';
+    const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+    const monthDiff = daysInMonth - today.getDate() + 1;
+    const monthResetLabel = monthDiff === 1 ? 'Resets tomorrow' : 'Resets in ' + monthDiff + ' days';
+    const weeklyChoresAll = data.chores.filter(c => c.frequency === 'weekly').map(c => this.decorateChore(c, wk));
+    const monthlyChoresAll = data.chores.filter(c => c.frequency === 'monthly').map(c => this.decorateChore(c, mo));
+    const weeklyChores = hideCompleted ? weeklyChoresAll.filter(c => !c.checked) : weeklyChoresAll;
+    const monthlyChores = hideCompleted ? monthlyChoresAll.filter(c => !c.checked) : monthlyChoresAll;
+
+    const openTodosCount = openTodos.length;
+    const activeIssuesCount = data.medicalIssues.filter(i => i.status !== 'done').length;
+    const openProjectsCount = data.homeProjects.filter(p => p.status !== 'done').length;
+    const choresDue = [...dailyChoresAll, ...weeklyChoresAll, ...monthlyChoresAll].filter(c => !c.checked);
+    const topTodos = [...openTodos].sort((a, b) => this.prioRank(b.priority) - this.prioRank(a.priority)).slice(0, 3);
+
+    const accent = 'var(--color-accent)';
+    const muted = 'color-mix(in srgb, var(--color-text) 50%, transparent)';
+    const tabBase = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px', flex: '1', padding: '4px 0', background: 'transparent', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '10px' };
+    const mk = (id) => ({ ...tabBase, color: activeTab === id ? accent : muted });
+
+    const editKey = this.state.editKey, editId = this.state.editId;
+    const editingItem = (editKey && editId) ? (data[editKey] || []).find(x => x.id === editId) : null;
+    const isEditing = !!editingItem;
+    const editPriority = (editingItem && editingItem.priority) || 'med';
+    const editStatus = (editingItem && editingItem.status) || 'open';
+    const editFrequency = (editingItem && editingItem.frequency) || 'weekly';
+
+    const addTitles = { todo: 'Add To-Do', medical: 'Add Health Entry', goal: 'Add Career Goal', project: 'Add Project', room: 'Add Room', chore: 'Add Chore' };
+    const editTitles = { todo: 'Edit To-Do', medical: 'Edit Health Entry', goal: 'Edit Career Goal', project: 'Edit Project', room: 'Add Room', chore: 'Edit Chore' };
+    const sheetTitles = isEditing ? editTitles : addTitles;
+    const fabActions = { general: 'todo', medical: 'medical', career: 'goal', home: 'project', chores: 'chore' };
+
+    return {
+      activeTab,
+      isToday: activeTab === 'today', isGeneral: activeTab === 'general', isMedical: activeTab === 'medical',
+      isCareer: activeTab === 'career', isHome: activeTab === 'home', isChores: activeTab === 'chores',
+      setTabToday: () => this.setTab('today'), setTabGeneral: () => this.setTab('general'), setTabMedical: () => this.setTab('medical'),
+      setTabCareer: () => this.setTab('career'), setTabHome: () => this.setTab('home'), setTabChores: () => this.setTab('chores'),
+      todayTabStyle: mk('today'), generalTabStyle: mk('general'), medicalTabStyle: mk('medical'), careerTabStyle: mk('career'), homeTabStyle: mk('home'), choresTabStyle: mk('chores'),
+      showFab: activeTab !== 'today',
+      fabAction: () => this.openSheet(fabActions[activeTab]),
+      openTodos, doneTodos, hasDoneTodos: doneTodos.length > 0, noTodos: allTodos.length === 0,
+      submitTodo: (e) => this.submitTodo(e),
+      appts, issues, noAppts: appts.length === 0, noIssues: issues.length === 0,
+      submitAppt: (e) => this.submitAppt(e), submitIssue: (e) => this.submitIssue(e),
+      isApptMode: this.state.medicalMode === 'appt', isIssueMode: this.state.medicalMode === 'issue',
+      setModeAppt: () => this.setState({ medicalMode: 'appt' }), setModeIssue: () => this.setState({ medicalMode: 'issue' }),
+      goals, noGoals: goals.length === 0, submitGoal: (e) => this.submitGoal(e),
+      rooms, roomOptions, selectedRoom, filteredProjects, noProjects: filteredProjects.length === 0,
+      allRoomTagClass: selectedRoom === 'All' ? 'tag-accent' : 'tag-neutral',
+      roomHeading: selectedRoom === 'All' ? 'All projects' : selectedRoom + ' projects',
+      submitProject: (e) => this.submitProject(e), submitRoom: (e) => this.submitRoom(e),
+      selectAllRooms: () => this.selectRoom('All'), openRoomSheet: () => this.setState({ sheetOpen: true, sheetType: 'room' }),
+      dailyChores, weeklyChores, monthlyChores, noDaily: dailyChores.length === 0, noWeekly: weeklyChores.length === 0, noMonthly: monthlyChores.length === 0,
+      dayResetLabel, weekResetLabel, monthResetLabel,
+      submitChore: (e) => this.submitChore(e),
+      todayLabel: today.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }),
+      openTodosCount, activeIssuesCount, openProjectsCount, choresDueCount: choresDue.length,
+      notifButtonLabel: this.state.notifEnabled ? '🔔 Reminders on' : '🔕 Enable reminders',
+      toggleNotifications: () => this.toggleNotifications(),
+      hasNextAppt: !!nextAppt, nextApptLabel: nextAppt ? (nextAppt.doctor + ' — ' + nextAppt.reason) : '',
+      nextApptDate: nextAppt ? (this.fmtDate(nextAppt.date) + (nextAppt.time ? ' · ' + this.fmtTime(nextAppt.time) : '')) : '',
+      hasTopTodos: topTodos.length > 0, topTodos, hasChoresDue: choresDue.length > 0, choresDue,
+      sheetOpen: this.state.sheetOpen, sheetType: this.state.sheetType, sheetTitle: sheetTitles[this.state.sheetType] || '',
+      isSheetTodo: this.state.sheetType === 'todo', isSheetMedical: this.state.sheetType === 'medical', isSheetGoal: this.state.sheetType === 'goal',
+      isSheetProject: this.state.sheetType === 'project', isSheetRoom: this.state.sheetType === 'room', isSheetChore: this.state.sheetType === 'chore',
+      closeSheet: () => this.closeSheet(), stopClick: (e) => e.stopPropagation(),
+      isPriorityLow: editPriority === 'low', isPriorityMed: editPriority === 'med', isPriorityHigh: editPriority === 'high',
+      isStatusOpen: editStatus === 'open', isStatusProgress: editStatus === 'progress', isStatusDone: editStatus === 'done',
+      isFreqDaily: editFrequency === 'daily', isFreqWeekly: editFrequency === 'weekly', isFreqMonthly: editFrequency === 'monthly',
+      editText: (editingItem && editingItem.text) || '', editDate: (editingItem && editingItem.date) || '', editTime: (editingItem && editingItem.time) || '',
+      editDoctor: (editingItem && editingItem.doctor) || '', editReason: (editingItem && editingItem.reason) || '',
+      editIssueText: (editingItem && editingItem.issue) || '', editIssueNotes: (editingItem && editingItem.notes) || '',
+      editGoalText: (editingItem && editingItem.goal) || '', editDeadline: (editingItem && editingItem.deadline) || '', editGoalNotes: (editingItem && editingItem.notes) || '',
+      editProjectTitle: (editingItem && editingItem.title) || '',
+      editProjectRoom: (editingItem && editingItem.room) || (selectedRoom !== 'All' ? selectedRoom : (data.homeRooms[0] || '')),
+      editProjectNotes: (editingItem && editingItem.notes) || '', editChoreName: (editingItem && editingItem.name) || '',
+      todoBtnLabel: isEditing ? 'Save changes' : 'Add task', apptBtnLabel: isEditing ? 'Save changes' : 'Add appointment',
+      issueBtnLabel: isEditing ? 'Save changes' : 'Add issue', goalBtnLabel: isEditing ? 'Save changes' : 'Add goal',
+      projectBtnLabel: isEditing ? 'Save changes' : 'Add project', choreBtnLabel: isEditing ? 'Save changes' : 'Add chore',
+    };
+  }
+}
+</script>
+</body>
+</html>
